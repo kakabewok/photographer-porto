@@ -1,64 +1,82 @@
-import Link from "next/link";
-import { getProjects } from "@/sanity/lib/fetch";
+import { getProjects, getAbout } from "@/sanity/lib/fetch";
 import ProjectCard from "@/components/ProjectCard";
+import Image from "next/image";
+import { urlForImage } from "@/sanity/lib/image";
 
 export default async function Home() {
   const projects = await getProjects();
-  const featuredProjects = projects.slice(0, 4); // Show only top 4 on home
+  const about = await getAbout();
+
+  const defaultImage = "https://images.unsplash.com/photo-1554046920-90dc20696352?q=80&w=1978&auto=format&fit=crop";
+  const profileUrl = about?.profileImage ? urlForImage(about.profileImage) : defaultImage;
 
   return (
     <div className="w-full">
-      {/* Hero Section */}
-      <section className="relative h-screen w-full flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="object-cover w-full h-full opacity-60 dark:opacity-40"
-          >
-            <source src="https://cdn.coverr.co/videos/coverr-fashion-model-posing-in-studio-2692/1080p.mp4" type="video/mp4" />
-          </video>
-          <div className="absolute inset-0 bg-black/30 dark:bg-black/60" />
+      {/* About Section */}
+      <section id="about" className="pt-32 pb-20 md:pt-48 md:pb-32 container mx-auto px-6 md:px-12 flex flex-col items-center md:items-start text-center md:text-left min-h-[60vh] justify-center">
+        <div className="mb-8 w-24 h-24 md:w-32 md:h-32 relative rounded-full overflow-hidden animate-fade-in-up">
+          <Image
+            src={profileUrl}
+            alt={about?.name || "Profile"}
+            fill
+            className="object-cover grayscale hover:grayscale-0 transition-all duration-500"
+            sizes="(max-width: 768px) 96px, 128px"
+          />
         </div>
-        
-        <div className="relative z-10 text-center px-4 mix-blend-difference text-white">
-          <h1 className="text-6xl md:text-8xl lg:text-9xl font-serif tracking-tighter mb-4 animate-fade-in-up">
-            Visuals that <br className="hidden md:block" /> speak.
-          </h1>
-          <p className="text-lg md:text-xl font-light tracking-wide max-w-2xl mx-auto opacity-90 animate-fade-in-up animation-delay-200">
-            Capturing fleeting moments and translating them into timeless art.
-          </p>
+        <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tighter mb-8 animate-fade-in-up animation-delay-100">
+          {about?.name || "Studio"}
+        </h1>
+        <div className="max-w-2xl space-y-6 animate-fade-in-up animation-delay-200">
+          <div className="prose dark:prose-invert prose-lg opacity-80 font-light leading-relaxed">
+            {about?.bio ? (
+              about.bio.split("\n").map((paragraph: string, idx: number) => (
+                <p key={idx} className="mb-4">
+                  {paragraph}
+                </p>
+              ))
+            ) : (
+              <p>Capturing fleeting moments and translating them into timeless art.</p>
+            )}
+          </div>
+          
+          <div className="pt-8 flex justify-center md:justify-start gap-8 text-sm uppercase tracking-widest opacity-60">
+             <a href="#" className="hover:opacity-100 transition-opacity">Instagram</a>
+             <a href="#" className="hover:opacity-100 transition-opacity">Behance</a>
+             <a href="#" className="hover:opacity-100 transition-opacity">Email</a>
+          </div>
         </div>
       </section>
 
-      {/* Selected Works */}
-      <section className="py-24 md:py-32 container mx-auto px-6 md:px-12">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
-          <div>
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">Selected Works</h2>
-            <p className="text-lg opacity-60 max-w-xl">
-              A curated collection of my most recent projects across photography and videography.
-            </p>
-          </div>
-          <Link 
-            href="/portfolio" 
-            className="group flex items-center gap-2 text-sm uppercase tracking-widest pb-1 border-b border-foreground/30 hover:border-foreground transition-colors"
-          >
-            View All 
-            <span className="transform transition-transform group-hover:translate-x-1">→</span>
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
-          {featuredProjects.map((project: any, index: number) => (
-            <ProjectCard 
+      {/* Works Section */}
+      <section id="works" className="py-12 md:py-24 container mx-auto px-6 md:px-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 md:gap-x-12 md:gap-y-16">
+          {projects.map((project: any, index: number) => (
+            <div 
               key={project._id} 
-              project={project} 
-              priority={index < 2}
-            />
+              className="animate-fade-in-up" 
+              style={{ animationDelay: `${(index % 3) * 100}ms` }}
+            >
+              <ProjectCard project={project} priority={index < 4} />
+            </div>
           ))}
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-24 md:py-32 container mx-auto px-6 md:px-12 flex flex-col items-center text-center border-t border-accent/20">
+        <div className="max-w-2xl animate-fade-in-up">
+          <h2 className="text-4xl md:text-5xl font-serif tracking-tighter mb-6">Get in Touch</h2>
+          <p className="text-lg opacity-80 font-light mb-12">
+            Available for freelance opportunities and creative collaborations.
+          </p>
+          <a href="mailto:hello@studio.com" className="text-2xl md:text-3xl font-serif hover:opacity-70 transition-opacity block mb-12">
+            hello@studio.com
+          </a>
+          <div className="flex justify-center gap-8 text-sm uppercase tracking-widest opacity-60">
+            <a href="#" className="hover:opacity-100 transition-opacity">Instagram</a>
+            <a href="#" className="hover:opacity-100 transition-opacity">Behance</a>
+            <a href="#" className="hover:opacity-100 transition-opacity">LinkedIn</a>
+          </div>
         </div>
       </section>
     </div>

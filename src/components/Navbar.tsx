@@ -24,9 +24,9 @@ export default function Navbar() {
   if (pathname.startsWith("/studio")) return null;
 
   const links = [
-    { name: "Works", path: "/portfolio" },
-    { name: "About", path: "/about" },
-    { name: "Contact", path: "/contact" },
+    { name: "About", path: "/#about" },
+    { name: "Works", path: "/#works" },
+    { name: "Contact", path: "/#contact" },
   ];
 
   return (
@@ -82,13 +82,6 @@ export default function Navbar() {
             className="fixed inset-0 z-40 bg-background flex flex-col items-center justify-center"
           >
             <nav className="flex flex-col items-center gap-8">
-              <Link
-                href="/"
-                onClick={() => setIsOpen(false)}
-                className="text-4xl font-serif tracking-tight"
-              >
-                Home
-              </Link>
               {links.map((link) => (
                 <Link
                   key={link.name}

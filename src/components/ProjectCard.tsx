@@ -23,7 +23,11 @@ export default function ProjectCard({ project, priority = false }: ProjectCardPr
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
-        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+          <span className="text-white text-sm uppercase tracking-widest translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+            View Project
+          </span>
+        </div>
       </div>
       <div className="mt-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>

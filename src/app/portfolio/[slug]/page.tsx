@@ -1,7 +1,7 @@
 import { getProjectBySlug, getProjects } from "@/sanity/lib/fetch";
 import { notFound } from "next/navigation";
 import { urlForImage } from "@/sanity/lib/image";
-import MediaRenderer from "@/components/MediaRenderer";
+import ProjectGallery from "@/components/ProjectGallery";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -50,45 +50,29 @@ export default async function ProjectDetailPage({
   const galleryMedia = project.media || [];
 
   return (
-    <article className="pb-24">
-      {/* Hero Header */}
-      <header className="pt-32 pb-16 md:pt-40 md:pb-24 container mx-auto px-6 md:px-12">
-        <div className="max-w-4xl mx-auto text-center">
+    <article className="pb-24 pt-32 md:pt-40 container mx-auto px-6 md:px-12">
+      <div className="flex flex-col lg:flex-row gap-12 lg:gap-24">
+        
+        {/* Left Side: Info */}
+        <div className="lg:w-1/3 lg:sticky lg:top-32 h-fit">
           <p className="text-sm uppercase tracking-widest opacity-60 mb-6">
             {project.category?.title || project.type}
           </p>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif tracking-tight mb-8 animate-fade-in-up">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif tracking-tight mb-8 animate-fade-in-up">
             {project.title}
           </h1>
           {project.description && (
-            <p className="text-lg md:text-xl font-light opacity-80 leading-relaxed max-w-2xl mx-auto animate-fade-in-up animation-delay-200">
+            <p className="text-lg font-light opacity-80 leading-relaxed animate-fade-in-up animation-delay-200">
               {project.description}
             </p>
           )}
         </div>
-      </header>
 
-      {/* Hero Media */}
-      <div className="w-full max-w-[1920px] mx-auto px-4 md:px-8 mb-16 md:mb-32 animate-fade-in-up animation-delay-200">
-        <MediaRenderer media={heroMedia} priority={true} isHero={true} />
-      </div>
-
-      {/* Media Gallery (ALL media) */}
-      {galleryMedia.length > 0 && (
-        <div className="container mx-auto px-6 md:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
-            {galleryMedia.map((mediaItem: any, idx: number) => (
-              <div 
-                key={idx} 
-                className="animate-fade-in-up"
-                style={{ animationDelay: `${(idx % 3) * 100}ms` }}
-              >
-                <MediaRenderer media={mediaItem} />
-              </div>
-            ))}
-          </div>
+        {/* Right Side: Media (Hero + Gallery) */}
+        <div className="lg:w-2/3">
+          <ProjectGallery mediaList={project.media && project.media.length > 0 ? project.media : [heroMedia]} />
         </div>
-      )}
+      </div>
     </article>
   );
 }
